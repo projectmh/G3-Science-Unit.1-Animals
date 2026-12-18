@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>G3 Ch.1 Animals</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .font-game {
+            font-family: 'Fredoka One', cursive;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.4s ease-in-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 4px solid rgba(255, 255, 255, 0.9);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+        .dragging {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-300 via-teal-100 to-amber-100 min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP HEADER / NAV BAR -->
+    <header class="w-full max-w-5xl mx-auto p-4 flex justify-between items-center z-30">
+        <!-- Home / Main Title -->
+        <button onclick="showHub()" class="flex items-center space-x-2 bg-white/90 px-4 py-2 rounded-full shadow-lg border-2 border-emerald-400 hover:scale-105 active:scale-95 transition">
+            <span class="text-3xl animate-bounce">🌿</span>
+            <span class="font-game text-xl md:text-2xl text-emerald-600 tracking-wide">G3 Ch.1 Animals</span>
+        </button>
+
+        <!-- Right Controls (Stars & Sound Toggles) -->
+        <div class="flex items-center space-x-3">
+            <div class="bg-amber-300 border-2 border-amber-500 rounded-full px-4 py-1.5 flex items-center space-x-2 shadow-md">
+                <i class="fa-solid fa-star text-amber-600 text-xl animate-pulse"></i>
+                <span id="star-count" class="font-game text-xl text-amber-900">0</span>
+            </div>
+            
+            <button id="btn-music" onclick="toggleMusic()" class="w-12 h-12 bg-white rounded-full shadow-md border-2 border-sky-400 flex items-center justify-center text-sky-600 hover:bg-sky-50 active:scale-95 transition" title="Toggle Music">
+                <i id="icon-music" class="fa-solid fa-music text-lg"></i>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="w-12 h-12 bg-white rounded-full shadow-md border-2 border-emerald-400 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 active:scale-95 transition" title="Toggle Sound FX">
+                <i id="icon-sound" class="fa-solid fa-volume-high text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="w-full max-w-4xl mx-auto px-4 flex-grow flex flex-col justify-center items-center my-3 relative">
+
+        <!-- ================= MAIN HUB / GAME SELECTOR ================= -->
+        <div id="screen-hub" class="w-full flex flex-col items-center text-center space-y-6 py-4 animate-pop">
+            
+            <!-- Mascot Header -->
+            <div class="flex items-center justify-center space-x-4 bg-white/80 p-4 rounded-3xl border-4 border-amber-300 shadow-xl max-w-lg w-full">
+                <div class="w-20 h-20 bg-emerald-400 rounded-full flex items-center justify-center text-4xl shadow-inner animate-float border-2 border-white">
+                    🦉
+                </div>
+                <div class="text-left">
+                    <div class="font-game text-sm text-amber-600 uppercase tracking-wider">Grade 3 Science Explorer</div>
+                    <h1 class="font-game text-2xl md:text-3xl text-slate-800">G3 Ch.1 Animals</h1>
+                    <p class="text-xs md:text-sm font-semibold text-slate-500">Select a game mode • 10 Questions per round!</p>
+                </div>
+            </div>
+
+            <!-- 4 Game Selection Cards -->
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-5">
+                
+                <!-- Game 1 Card -->
+                <button onclick="startQuizGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-amber-400 hover:border-amber-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-amber-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">❓</span>
+                        <span class="bg-amber-100 text-amber-800 font-game text-xs px-3 py-1 rounded-full border border-amber-300">10 Qs / Round</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-amber-600 transition">Multiple Choice Quiz</h2>
+                        <p class="text-sm text-slate-600 mt-1">Light, high-contrast cards with simple choices!</p>
+                    </div>
+                    <div class="w-full bg-amber-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-amber-600 transition">
+                        PLAY QUIZ <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Game 2 Card -->
+                <button onclick="startTFGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-emerald-400 hover:border-emerald-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-emerald-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">👍</span>
+                        <span class="bg-emerald-100 text-emerald-800 font-game text-xs px-3 py-1 rounded-full border border-emerald-300">10 Qs / Round</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-emerald-600 transition">True or False</h2>
+                        <p class="text-sm text-slate-600 mt-1">Decide if science statements are True or False!</p>
+                    </div>
+                    <div class="w-full bg-emerald-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-emerald-600 transition">
+                        PLAY T/F <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Game 3 Card -->
+                <button onclick="startSortGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-sky-400 hover:border-sky-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-sky-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">📦</span>
+                        <span class="bg-sky-100 text-sky-800 font-game text-xs px-3 py-1 rounded-full border border-sky-300">10 Words / Round</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-sky-600 transition">Sort into Boxes</h2>
+                        <p class="text-sm text-slate-600 mt-1">Sort 10 items into Living and Non-Living boxes!</p>
+                    </div>
+                    <div class="w-full bg-sky-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-sky-600 transition">
+                        PLAY SORTING <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+                <!-- Game 4 Card -->
+                <button onclick="startBlankGame()" class="group glass-card rounded-3xl p-6 text-left shadow-xl hover:shadow-2xl border-b-8 border-purple-400 hover:border-purple-500 active:scale-98 transition duration-200 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-start">
+                        <span class="w-14 h-14 bg-purple-400 text-white text-3xl rounded-2xl flex items-center justify-center shadow-md group-hover:scale-110 transition">🧩</span>
+                        <span class="bg-purple-100 text-purple-800 font-game text-xs px-3 py-1 rounded-full border border-purple-300">10 Qs / Round</span>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl md:text-2xl text-slate-800 group-hover:text-purple-600 transition">Fill-in-the-Blank</h2>
+                        <p class="text-sm text-slate-600 mt-1">Tap word chips to complete key life process facts!</p>
+                    </div>
+                    <div class="w-full bg-purple-500 text-white font-game text-center py-2.5 rounded-xl shadow group-hover:bg-purple-600 transition">
+                        PLAY BLANKS <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ================= COMMON GAME CONTAINER ================= -->
+        <div id="screen-game" class="w-full hidden flex-col items-center">
+            
+            <!-- Game Top Status Bar -->
+            <div class="w-full glass-card rounded-2xl p-4 mb-4 shadow-md flex items-center justify-between">
+                <button onclick="showHub()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-game text-xs md:text-sm px-3 py-1.5 rounded-xl transition flex items-center space-x-1">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Hub</span>
+                </button>
+
+                <div class="flex items-center space-x-2">
+                    <span id="game-title-badge" class="bg-emerald-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow">
+                        Quiz Mode
+                    </span>
+                    <span id="question-tracker" class="font-game text-slate-600 text-sm md:text-base">
+                        1 / 10
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-24 md:w-36 bg-slate-200 h-3 rounded-full overflow-hidden border border-slate-300">
+                    <div id="game-progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- GAME 1 CONTAINER: MULTIPLE CHOICE -->
+            <div id="game-mc-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center space-y-2">
+                    <h3 id="mc-question-text" class="font-game text-xl md:text-2xl text-slate-800 leading-snug">
+                        Loading...
+                    </h3>
+                </div>
+
+                <div id="mc-options-grid" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Option Buttons -->
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="mc-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-mc-next" onclick="nextMCQuestion()" class="bg-amber-500 hover:bg-amber-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-amber-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 2 CONTAINER: TRUE / FALSE -->
+            <div id="game-tf-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center space-y-2">
+                    <h3 id="tf-question-text" class="font-game text-xl md:text-2xl text-slate-800 leading-snug">
+                        Loading...
+                    </h3>
+                </div>
+
+                <div id="tf-buttons-grid" class="w-full grid grid-cols-2 gap-6 max-w-lg">
+                    <button id="btn-tf-true" onclick="checkTFAnswer(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-emerald-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden">
+                        <span id="badge-tf-true" class="hidden text-xl font-bold bg-white px-2 py-0.5 rounded-full shadow my-1"></span>
+                        <span class="text-4xl">👍</span>
+                        <span>TRUE</span>
+                    </button>
+                    <button id="btn-tf-false" onclick="checkTFAnswer(false)" class="bg-rose-500 hover:bg-rose-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-rose-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden">
+                        <span id="badge-tf-false" class="hidden text-xl font-bold bg-white px-2 py-0.5 rounded-full shadow my-1"></span>
+                        <span class="text-4xl">👎</span>
+                        <span>FALSE</span>
+                    </button>
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="tf-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-tf-next" onclick="nextTFQuestion()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 3 CONTAINER: SORT INTO BOXES -->
+            <div id="game-sort-view" class="w-full glass-card rounded-3xl p-4 md:p-6 shadow-xl flex flex-col items-center space-y-4 animate-pop hidden">
+                <div class="text-center">
+                    <h3 class="font-game text-lg md:text-xl text-slate-800">
+                        Sort 10 Cards into Living or Non-Living! 📦
+                    </h3>
+                    <p class="text-xs md:text-sm font-semibold text-slate-500">Sorted: <span id="sort-progress-text">0 / 10</span></p>
+                </div>
+
+                <!-- Card Pool Area -->
+                <div id="sort-card-pool" class="w-full bg-slate-100/90 border-2 border-dashed border-slate-300 rounded-2xl p-4 min-h-[90px] flex flex-wrap justify-center items-center gap-2.5">
+                    <!-- Cards -->
+                </div>
+
+                <!-- Drop Zones -->
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Living Zone -->
+                    <div id="zone-living" 
+                         ondragover="allowSortDrop(event)" 
+                         ondrop="handleSortDrop(event, 'living')"
+                         onclick="handleZoneTap('living')"
+                         class="bg-emerald-50 border-4 border-emerald-400 border-dashed rounded-3xl p-4 min-h-[170px] flex flex-col items-center transition">
+                        <div class="bg-emerald-500 text-white font-game text-base px-4 py-1 rounded-full shadow mb-2">
+                            🌱 Living Things
+                        </div>
+                        <div id="living-box-list" class="w-full flex flex-wrap justify-center gap-2"></div>
+                    </div>
+
+                    <!-- Non-Living Zone -->
+                    <div id="zone-nonliving" 
+                         ondragover="allowSortDrop(event)" 
+                         ondrop="handleSortDrop(event, 'nonliving')"
+                         onclick="handleZoneTap('nonliving')"
+                         class="bg-amber-50 border-4 border-amber-400 border-dashed rounded-3xl p-4 min-h-[170px] flex flex-col items-center transition">
+                        <div class="bg-amber-500 text-white font-game text-base px-4 py-1 rounded-full shadow mb-2">
+                            🪨 Non-Living Things
+                        </div>
+                        <div id="nonliving-box-list" class="w-full flex flex-wrap justify-center gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="sort-action-area" class="w-full flex flex-col items-center space-y-3">
+                    <button id="btn-sort-check" onclick="checkSortRound()" class="hidden bg-sky-500 hover:bg-sky-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-sky-700 active:scale-95 transition animate-bounce">
+                        Check Answers! ✨
+                    </button>
+
+                    <button id="btn-sort-next" onclick="triggerCelebration()" class="hidden bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Finish Stage</span>
+                        <i class="fa-solid fa-trophy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 4 CONTAINER: FILL IN THE BLANK -->
+            <div id="game-blank-view" class="w-full glass-card rounded-3xl p-6 shadow-xl flex flex-col items-center space-y-6 animate-pop hidden">
+                <div class="w-full text-center">
+                    <h3 class="font-game text-xl md:text-2xl text-slate-800">
+                        Select the correct word for the blank! 🧩
+                    </h3>
+                </div>
+
+                <!-- Sentence Display -->
+                <div id="blank-sentence-box" class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-6 text-xl md:text-2xl font-bold text-slate-700 text-center leading-relaxed max-w-2xl w-full">
+                    <!-- Blank sentence injected -->
+                </div>
+
+                <!-- Word Choice Buttons -->
+                <div id="blank-word-bank" class="flex flex-wrap justify-center gap-3">
+                    <!-- Word choice buttons -->
+                </div>
+
+                <!-- Explicit Next Button -->
+                <div id="blank-feedback-area" class="w-full hidden flex-col items-center pt-2">
+                    <button id="btn-blank-next" onclick="nextBlankQuestion()" class="bg-purple-500 hover:bg-purple-600 text-white font-game text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-purple-700 active:scale-95 transition animate-bounce flex items-center space-x-2">
+                        <span>Next Question</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= CELEBRATION & REVIEW MODAL SCREEN ================= -->
+        <div id="screen-celebrate" class="w-full glass-card rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col items-center text-center space-y-6 hidden animate-pop">
+            <div class="space-y-1">
+                <h2 class="font-game text-3xl md:text-5xl text-emerald-600">
+                    STAGE COMPLETE! 🎉
+                </h2>
+                <p id="celebrate-subtitle" class="font-semibold text-base md:text-lg text-slate-600">
+                    Fantastic work scientist! Here is your summary:
+                </p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex flex-col items-center">
+                    <span class="font-game text-amber-800 text-xs md:text-sm">Stars Earned</span>
+                    <span id="round-stars-display" class="font-game text-2xl md:text-3xl text-amber-600">+0</span>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 flex flex-col items-center">
+                    <span class="font-game text-sky-800 text-xs md:text-sm">Accuracy Score</span>
+                    <span id="round-score-display" class="font-game text-2xl md:text-3xl text-sky-600">0 / 10</span>
+                </div>
+            </div>
+
+            <!-- WRONG QUESTIONS REVIEW LIST -->
+            <div class="w-full max-w-2xl bg-white/80 border-2 border-slate-200 rounded-2xl p-4 text-left">
+                <h3 class="font-game text-lg text-slate-800 mb-3 flex items-center space-x-2">
+                    <span>📋</span>
+                    <span>Review Mistakes & Learning Points:</span>
+                </h3>
+
+                <div id="wrong-questions-container" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    <!-- Injected wrong answers list -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md">
+                <button onclick="playNextRoundOrRestart()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:scale-95 transition">
+                    Next 10 Questions 🚀
+                </button>
+                <button onclick="showHub()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-game text-lg py-3 rounded-2xl shadow-lg border-b-4 border-sky-700 active:scale-95 transition">
+                    Choose Game 🎮
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-3 text-xs font-semibold text-slate-500">
+        G3 Ch.1 Animals • Primary Science Interactive Explorer
+    </footer>
+
+    <!-- JS & QUESTION BANKS -->
+    <script>
+        /* ================= AUDIO SYNTHESIZER ================= */
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let soundEnabled = true;
+        let musicEnabled = false;
+        let musicInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                btn.className = "w-12 h-12 bg-white rounded-full shadow-md border-2 border-emerald-400 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-high text-lg";
+                playChime();
+            } else {
+                btn.className = "w-12 h-12 bg-slate-200 rounded-full shadow-md border-2 border-slate-400 flex items-center justify-center text-slate-500 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-xmark text-lg";
+            }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            musicEnabled = !musicEnabled;
+            const btn = document.getElementById('btn-music');
+            const icon = document.getElementById('icon-music');
+
+            if (musicEnabled) {
+                btn.className = "w-12 h-12 bg-sky-200 rounded-full shadow-md border-2 border-sky-500 flex items-center justify-center text-sky-700 active:scale-95 transition";
+                icon.className = "fa-solid fa-volume-high text-lg";
+                
+                const bgmNotes = [261.63, 329.63, 392.00, 329.63, 349.23, 440.00, 392.00, 293.66];
+                let idx = 0;
+                musicInterval = setInterval(() => {
+                    if (!musicEnabled) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(bgmNotes[idx], now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                    idx = (idx + 1) % bgmNotes.length;
+                }, 450);
+            } else {
+                clearInterval(musicInterval);
+                btn.className = "w-12 h-12 bg-white rounded-full shadow-md border-2 border-sky-400 flex items-center justify-center text-sky-600 hover:bg-sky-50 active:scale-95 transition";
+                icon.className = "fa-solid fa-music text-lg";
+            }
+        }
+
+        function playChime() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.25);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        function playOops() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        function playFanfare() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((freq, idx) => {
+                const now = audioCtx.currentTime + idx * 0.12;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            });
+        }
+
+        /* ================= ALL QUESTION BANKS (30 per stage) ================= */
+
+        const mcBank = [
+            {"id": "mc_4", "q": "Which of the following is a life process?", "options": ["Being made of plastic", "Excreting waste", "Never changing", "Staying the same size forever"], "ans": 1},
+            {"id": "mc_14", "q": "Reptiles are usually covered with:", "options": ["Feathers", "Scales", "Fur", "Hard outer shell only"], "ans": 1},
+            {"id": "mc_39", "q": "In the food chain grass → deer → lion, the deer is a:", "options": ["Producer", "Consumer (plant-eater)", "Only a meat-eater", "Non-living thing"], "ans": 1},
+            {"id": "mc_46", "q": "A tadpole looks very different from an adult frog. This is evidence of:", "options": ["No change", "Metamorphosis", "Only ageing without change", "Being a mammal"], "ans": 1},
+            {"id": "mc_60", "q": "In the story of energy, Sunny the Sun’s energy finally reaches the lion through:", "options": ["Only the air", "Grass → deer → lion", "Only the soil", "Water only"], "ans": 1},
+            {"id": "mc_18", "q": "A shark is classified as a fish because it:", "options": ["Feeds young with milk", "Breathes with gills and is cold-blooded", "Has feathers", "Has fur"], "ans": 1},
+            {"id": "mc_56", "q": "Which statement is true about all living things?", "options": ["They never change", "They carry out life processes such as nutrition, growth and reproduction", "They are all the same size", "They cannot sense their surroundings"], "ans": 1},
+            {"id": "mc_13", "q": "Birds are covered with:", "options": ["Scales", "Feathers", "Fur", "Smooth moist skin"], "ans": 1},
+            {"id": "mc_5", "q": "Plants move mainly by:", "options": ["Walking with legs", "Growing towards the Sun", "Flying with wings", "Swimming with fins"], "ans": 1},
+            {"id": "mc_49", "q": "Which of these is a consumer?", "options": ["Tree", "Rabbit", "Grass", "Sunflower"], "ans": 1},
+            {"id": "mc_37", "q": "Energy in a food chain moves from:", "options": ["Meat-eaters → plants → sun", "Sun → plants → plant-eaters → meat-eaters", "Animals → sun → plants", "Soil only → animals"], "ans": 1},
+            {"id": "mc_50", "q": "Humans go through a life cycle but do NOT undergo:", "options": ["Growth", "Metamorphosis", "Ageing", "Reproduction"], "ans": 1},
+            {"id": "mc_24", "q": "Only a few mammals (such as platypus and echidna):", "options": ["Fly", "Lay eggs", "Live in water only", "Have no hair"], "ans": 1},
+            {"id": "mc_48", "q": "Which of these is a producer?", "options": ["Lion", "Grass", "Deer", "Eagle"], "ans": 1},
+            {"id": "mc_22", "q": "A dragonfly is an insect because it has:", "options": ["Fur and lungs", "Six legs, antennae and a hard outer covering", "Feathers and a beak", "Gills and fins"], "ans": 1},
+            {"id": "mc_44", "q": "Which animal group usually lays eggs without shells?", "options": ["Reptiles", "Amphibians", "Birds", "Mammals"], "ans": 1},
+            {"id": "mc_57", "q": "Bats are unusual mammals because they:", "options": ["Lay eggs", "Can fly", "Have scales", "Breathe with gills"], "ans": 1},
+            {"id": "mc_23", "q": "Most mammals:", "options": ["Lay eggs", "Give birth to live young", "Breathe with gills", "Have scales"], "ans": 1},
+            {"id": "mc_33", "q": "In a frog’s life cycle, the stage after the egg is usually the:", "options": ["Adult frog", "Tadpole", "Butterfly", "Chick"], "ans": 1},
+            {"id": "mc_54", "q": "The young of a frog is called a:", "options": ["Caterpillar", "Tadpole", "Hatchling only", "Puppy"], "ans": 1},
+            {"id": "mc_38", "q": "A habitat is:", "options": ["Only a cage", "The place where a plant or animal naturally lives and grows", "Only the food an animal eats", "A type of egg"], "ans": 1},
+            {"id": "mc_6", "q": "Sensing is the process of:", "options": ["Making food", "Detecting and responding to changes in the surroundings", "Laying eggs only", "Staying completely still"], "ans": 1},
+            {"id": "mc_11", "q": "Which animal group has fur or hair and feeds its young with milk?", "options": ["Fish", "Mammals", "Reptiles", "Insects"], "ans": 1},
+            {"id": "mc_45", "q": "The main reason we classify animals is to:", "options": ["Make them look prettier", "Organise millions of species and understand how they are related", "Give them names only", "Count their legs only"], "ans": 1},
+            {"id": "mc_10", "q": "Scientists classify animals into groups mainly by their:", "options": ["Favourite colours", "Features (such as skin covering, how they breathe and reproduce)", "Names only", "Size only"], "ans": 1},
+            {"id": "mc_47", "q": "In a food chain, what is being transferred from one organism to the next?", "options": ["Only water", "Energy", "Only colour", "Only size"], "ans": 1},
+            {"id": "mc_27", "q": "Ageing means:", "options": ["Staying the same forever", "Growing older", "Becoming younger", "Changing into a plant"], "ans": 1},
+            {"id": "mc_51", "q": "Mammals and birds are both:", "options": ["Cold-blooded", "Warm-blooded", "Covered in scales", "Breathing with gills"], "ans": 1},
+            {"id": "mc_28", "q": "Offspring means:", "options": ["The adult animal only", "The young produced by an adult", "An egg that never hatches", "A non-living object"], "ans": 1},
+            {"id": "mc_1", "q": "Living things obtain nutrition because they need food for:", "options": ["Only decoration", "Survival and growth", "Making sunlight", "Changing colour only"], "ans": 1},
+            {"id": "mc_25", "q": "All birds have:", "options": ["Fur", "Wings, feathers and a beak", "Scales and gills", "Six legs"], "ans": 1},
+            {"id": "mc_2", "q": "Animals cannot make their own food, so they must:", "options": ["Absorb sunlight only", "Eat other living things", "Grow roots", "Produce pollen"], "ans": 1},
+            {"id": "mc_55", "q": "A food chain shows:", "options": ["Only the colours of animals", "Feeding relationships in a habitat", "Only the size of animals", "How animals sleep"], "ans": 1},
+            {"id": "mc_15", "q": "Amphibians typically have:", "options": ["Dry scaly skin", "Moist skin", "Feathers", "Fur"], "ans": 1},
+            {"id": "mc_31", "q": "Which animal undergoes metamorphosis?", "options": ["Human", "Frog (tadpole → frog)", "Chicken (chick looks similar to adult)", "Dog"], "ans": 1},
+            {"id": "mc_21", "q": "A chameleon is a reptile because it:", "options": ["Has moist skin", "Has scales, breathes with lungs and lays eggs with shells", "Has six legs", "Feeds young with milk"], "ans": 1},
+            {"id": "mc_58", "q": "The blue whale is:", "options": ["The largest fish", "The largest animal on Earth (a mammal)", "An insect", "A reptile"], "ans": 1},
+            {"id": "mc_19", "q": "An ostrich is a bird even though it cannot fly well because it has:", "options": ["Fur and produces milk", "Feathers, a beak and lays eggs", "Gills and scales", "Six legs"], "ans": 1},
+            {"id": "mc_12", "q": "Fish breathe using:", "options": ["Lungs", "Gills", "Spiracles", "Skin only"], "ans": 1},
+            {"id": "mc_3", "q": "Growing means becoming:", "options": ["Smaller and lighter", "Heavier, bigger or taller and changing with age", "Only changing colour", "Stopping all movement"], "ans": 1},
+            {"id": "mc_20", "q": "A frog is an amphibian because it:", "options": ["Has dry scales and lays eggs with shells", "Has moist skin and can breathe with skin, gills and lungs", "Has feathers", "Produces milk"], "ans": 1},
+            {"id": "mc_59", "q": "Which group has a hard outer covering?", "options": ["Mammals", "Insects", "Birds", "Amphibians"], "ans": 1},
+            {"id": "mc_36", "q": "Animals in a food chain are called:", "options": ["Producers", "Consumers", "Sunlight", "Soil only"], "ans": 1},
+            {"id": "mc_29", "q": "An adult is a fully grown animal that can:", "options": ["Only eat", "Reproduce", "Never move", "Stay the same size forever"], "ans": 1},
+            {"id": "mc_7", "q": "Animals take in oxygen using:", "options": ["Only leaves", "Lungs, gills, skin or spiracles", "Only roots", "Only feathers"], "ans": 1},
+            {"id": "mc_9", "q": "Reproduction is the process by which living things:", "options": ["Stop growing", "Produce offspring", "Absorb only water", "Change into non-living things"], "ans": 1},
+            {"id": "mc_34", "q": "A food chain always starts with a:", "options": ["Consumer", "Producer (usually a plant)", "Meat-eater", "Decomposer only"], "ans": 1},
+            {"id": "mc_53", "q": "The young of a butterfly is called a:", "options": ["Tadpole", "Caterpillar (larva)", "Chick", "Calf"], "ans": 1},
+            {"id": "mc_8", "q": "Excretion is the process of:", "options": ["Taking in food", "Removing waste materials", "Growing taller", "Making offspring"], "ans": 1},
+            {"id": "mc_17", "q": "A dolphin is classified as a mammal because it:", "options": ["Has gills and scales", "Breathes air with lungs, is warm-blooded and feeds young with milk", "Lays eggs with hard shells", "Has six legs"], "ans": 1},
+            {"id": "mc_40", "q": "Which of the following is NOT a life process?", "options": ["Nutrition", "Being made of metal", "Respiration (breathing)", "Reproduction"], "ans": 1},
+            {"id": "mc_43", "q": "Which group breathes with spiracles?", "options": ["Mammals", "Insects", "Birds", "Fish"], "ans": 1},
+            {"id": "mc_16", "q": "Insects have:", "options": ["Two legs", "Six legs, a head, thorax and abdomen", "Four legs and fur", "Fins and gills"], "ans": 1},
+            {"id": "mc_42", "q": "Cold-blooded animals:", "options": ["Keep the same body temperature always", "Have body temperature that changes with the surroundings", "Always produce milk", "Have feathers"], "ans": 1},
+            {"id": "mc_30", "q": "Metamorphosis is:", "options": ["A small change like growing taller", "A major physical change as a young animal develops into an adult", "Only changing colour", "Stopping growth"], "ans": 1},
+            {"id": "mc_35", "q": "Plants are called producers because they:", "options": ["Eat other animals", "Can make their own food", "Only consume food", "Cannot grow"], "ans": 1},
+            {"id": "mc_32", "q": "A caterpillar changing into a butterfly is an example of:", "options": ["Simple growth", "Metamorphosis", "Ageing only", "Excretion"], "ans": 1},
+            {"id": "mc_52", "q": "Fish and reptiles both:", "options": ["Produce milk", "Are usually cold-blooded", "Have feathers", "Have six legs"], "ans": 1},
+            {"id": "mc_41", "q": "Warm-blooded animals can:", "options": ["Change body temperature with the environment", "Maintain a constant body temperature", "Only live in water", "Breathe only with gills"], "ans": 1},
+            {"id": "mc_26", "q": "A life cycle shows the:", "options": ["Colour of an animal", "Stages a living thing goes through during its life", "Food it eats only", "Habitat size"], "ans": 1}
+        ];
+
+        const tfBank = [
+            {"id": "tf_52", "q": "Mammals produce milk for their young.", "ans": true},
+            {"id": "tf_21", "q": "Most mammals give birth to live young.", "ans": true},
+            {"id": "tf_9", "q": "Animals are classified by their features.", "ans": true},
+            {"id": "tf_45", "q": "All living things carry out life processes.", "ans": true},
+            {"id": "tf_1", "q": "Living things need nutrition for survival and growth.", "ans": true},
+            {"id": "tf_24", "q": "Ageing means growing older.", "ans": true},
+            {"id": "tf_53", "q": "Birds have beaks.", "ans": true},
+            {"id": "tf_32", "q": "Animals are consumers.", "ans": true},
+            {"id": "tf_41", "q": "A chick looks similar to an adult chicken.", "ans": true},
+            {"id": "tf_4", "q": "Plants never move in any way.", "ans": false},
+            {"id": "tf_44", "q": "Energy is transferred in a food chain.", "ans": true},
+            {"id": "tf_28", "q": "A tadpole becoming a frog is metamorphosis.", "ans": true},
+            {"id": "tf_48", "q": "Insects have a hard outer covering.", "ans": true},
+            {"id": "tf_56", "q": "When an adult reproduces, the life cycle can continue.", "ans": true},
+            {"id": "tf_40", "q": "Classification helps us understand relationships between animals.", "ans": true},
+            {"id": "tf_33", "q": "Energy flows from the sun to plants to animals.", "ans": true},
+            {"id": "tf_29", "q": "A human baby becoming an adult is metamorphosis.", "ans": false},
+            {"id": "tf_12", "q": "Birds have feathers.", "ans": true},
+            {"id": "tf_22", "q": "All birds lay eggs.", "ans": true},
+            {"id": "tf_59", "q": "Living things remove waste by excretion.", "ans": true},
+            {"id": "tf_47", "q": "The blue whale is a fish.", "ans": false},
+            {"id": "tf_50", "q": "Plants can sense and grow towards water.", "ans": true},
+            {"id": "tf_43", "q": "Food chains show feeding relationships.", "ans": true},
+            {"id": "tf_23", "q": "A life cycle shows the stages of a living thing’s life.", "ans": true},
+            {"id": "tf_13", "q": "Reptiles have moist skin like frogs.", "ans": false},
+            {"id": "tf_11", "q": "Fish breathe with gills.", "ans": true},
+            {"id": "tf_54", "q": "Frog eggs have hard shells.", "ans": false},
+            {"id": "tf_55", "q": "Reptile eggs usually have shells.", "ans": true},
+            {"id": "tf_36", "q": "Mammals are warm-blooded.", "ans": true},
+            {"id": "tf_46", "q": "Bats are mammals that can fly.", "ans": true},
+            {"id": "tf_31", "q": "Plants are producers.", "ans": true},
+            {"id": "tf_2", "q": "Animals can make their own food using sunlight.", "ans": false},
+            {"id": "tf_35", "q": "In grass → deer → lion, the lion is a producer.", "ans": false},
+            {"id": "tf_17", "q": "A shark is a fish.", "ans": true},
+            {"id": "tf_19", "q": "A frog is a reptile.", "ans": false},
+            {"id": "tf_51", "q": "Animals move only for fun.", "ans": false},
+            {"id": "tf_3", "q": "Growing means becoming bigger, heavier or taller.", "ans": true},
+            {"id": "tf_15", "q": "Insects have six legs.", "ans": true},
+            {"id": "tf_39", "q": "Amphibians can breathe with lungs.", "ans": true},
+            {"id": "tf_8", "q": "Reproduction means producing offspring.", "ans": true},
+            {"id": "tf_7", "q": "Excretion is the removal of waste.", "ans": true},
+            {"id": "tf_30", "q": "A food chain starts with a producer.", "ans": true},
+            {"id": "tf_5", "q": "Sensing means detecting and responding to the environment.", "ans": true},
+            {"id": "tf_16", "q": "A dolphin is a fish.", "ans": false},
+            {"id": "tf_25", "q": "Offspring are the young produced by adults.", "ans": true},
+            {"id": "tf_26", "q": "An adult can reproduce.", "ans": true},
+            {"id": "tf_60", "q": "Something that cannot carry out life processes is non-living.", "ans": true},
+            {"id": "tf_38", "q": "Insects breathe through spiracles.", "ans": true},
+            {"id": "tf_10", "q": "All mammals have fur or hair.", "ans": true},
+            {"id": "tf_42", "q": "A caterpillar looks very different from a butterfly.", "ans": true},
+            {"id": "tf_57", "q": "Every animal undergoes metamorphosis.", "ans": false},
+            {"id": "tf_27", "q": "Metamorphosis is a major change in body form.", "ans": true},
+            {"id": "tf_34", "q": "A habitat is where an organism lives.", "ans": true},
+            {"id": "tf_18", "q": "An ostrich is a bird.", "ans": true},
+            {"id": "tf_14", "q": "Amphibians have moist skin.", "ans": true},
+            {"id": "tf_58", "q": "The arrows in a food chain show the direction of energy flow.", "ans": true},
+            {"id": "tf_20", "q": "A chameleon is a reptile.", "ans": true},
+            {"id": "tf_37", "q": "Most fish are cold-blooded.", "ans": true},
+            {"id": "tf_6", "q": "All animals breathe using only lungs.", "ans": false},
+            {"id": "tf_49", "q": "A food chain can start with a lion.", "ans": false}
+        ];
+
+        const sortBankLiving = [
+            "Sunflower 🌻", "Tree 🌳", "Cow 🐮", "Bacteria 🧫", "Fish 🐟", 
+            "Bamboo 🎋", "Kelp 🌿", "Bird 🐦", "Kangaroo 🦘", "Chicken 🐔", 
+            "Rabbit 🐰", "Dog 🐶", "Frog 🐸", "Caterpillar 🐛", "Bat 🦇", 
+            "Ocean Sunfish 🐠", "Grass 🌱", "Flower 🌸", "Growing Seed 🌰", "Human 🧑", 
+            "Ant 🐜", "Bee 🐝", "Worm 🪱", "Mushroom 🍄", "Moss ☘️"
+        ];
+
+        const sortBankNonLiving = [
+            "The Sun ☀️", "Rock 🪨", "Water 💧", "Race Car 🏎️", "Vacuum Cleaner 🧹", 
+            "Pasta 🍝", "Table 🪵", "Chair 🪑", "Car 🚗", "Bike 🚲", 
+            "Book 📖", "Pencil ✏️", "Phone 📱", "Computer 💻", "Cloud ☁️", 
+            "Rain 🌧️", "Mountain ⛰️", "Sand 🏜️", "Glass 🥛", "Plastic Bottle 🍾", 
+            "Metal Spoon 🥄", "Shoe 👟", "Bag 🎒", "Ball ⚽", "Light Bulb 💡"
+        ];
+
+        const blankBank = [
+            {"id": "bl_51", "template": "Animals move to look for food, shelter and to escape from ________.", "correct": "danger", "options": ["danger", "friends", "sunlight", "water"]},
+            {"id": "bl_43", "template": "Food chains show ________ relationships in a habitat.", "correct": "feeding", "options": ["feeding", "colour", "size only", "name only"]},
+            {"id": "bl_29", "template": "A caterpillar changes into a ________.", "correct": "butterfly", "options": ["butterfly", "frog", "bird", "fish"]},
+            {"id": "bl_9", "template": "Scientists put animals into groups by looking at their ________.", "correct": "features", "options": ["features", "names only", "favourite food only", "size only"]},
+            {"id": "bl_37", "template": "Most fish, reptiles, amphibians and insects are ________-blooded.", "correct": "cold", "options": ["cold", "warm", "hot only", "the same always"]},
+            {"id": "bl_39", "template": "Amphibians can breathe with skin, gills and ________.", "correct": "lungs", "options": ["lungs", "feathers", "only scales", "only fur"]},
+            {"id": "bl_32", "template": "Animals in a food chain are called ________.", "correct": "consumers", "options": ["consumers", "producers", "sunlight", "soil"]},
+            {"id": "bl_47", "template": "The largest animal on Earth is the blue ________.", "correct": "whale (mammal)", "options": ["whale (mammal)", "fish", "insect", "bird"]},
+            {"id": "bl_38", "template": "Insects breathe through ________.", "correct": "spiracles", "options": ["spiracles", "lungs only", "gills only", "feathers"]},
+            {"id": "bl_3", "template": "Growing is the process of becoming heavier, bigger or ________.", "correct": "taller", "options": ["taller", "smaller", "invisible", "colder only"]},
+            {"id": "bl_60", "template": "The seven life processes help us decide if something is ________ or non-living.", "correct": "living", "options": ["living", "colourful", "big", "heavy only"]},
+            {"id": "bl_21", "template": "Most mammals give birth to ________ young.", "correct": "live", "options": ["live", "egg", "seed", "spore"]},
+            {"id": "bl_53", "template": "Birds have a ________ instead of teeth.", "correct": "beak", "options": ["beak", "fin", "scale", "leg only"]},
+            {"id": "bl_44", "template": "What is transferred along a food chain is ________.", "correct": "energy", "options": ["energy", "only water", "only air", "only soil"]},
+            {"id": "bl_58", "template": "In a food chain, the arrow shows the direction of ________ flow.", "correct": "energy", "options": ["energy", "water only", "colour", "size"]},
+            {"id": "bl_57", "template": "Not all animals have metamorphosis; some young just look like smaller ________.", "correct": "adults", "options": ["adults", "eggs", "plants", "rocks"]},
+            {"id": "bl_12", "template": "Birds are covered with ________.", "correct": "feathers", "options": ["feathers", "fur", "scales", "moist skin"]},
+            {"id": "bl_1", "template": "Living things obtain ________ for survival and growth.", "correct": "nutrition", "options": ["nutrition", "toys", "plastic", "metal"]},
+            {"id": "bl_11", "template": "Fish breathe with ________.", "correct": "gills", "options": ["gills", "lungs", "spiracles", "skin only"]},
+            {"id": "bl_13", "template": "Reptiles are covered with ________.", "correct": "scales", "options": ["scales", "feathers", "fur", "hair only"]},
+            {"id": "bl_14", "template": "Amphibians usually have ________ skin.", "correct": "moist", "options": ["moist", "dry scaly", "feathery", "furry"]},
+            {"id": "bl_49", "template": "A food chain always ends with a ________.", "correct": "consumer (often a meat-eater)", "options": ["consumer (often a meat-eater)", "producer", "plant only", "sun only"]},
+            {"id": "bl_20", "template": "A chameleon is a ________.", "correct": "reptile", "options": ["reptile", "amphibian", "mammal", "insect"]},
+            {"id": "bl_5", "template": "Sensing means detecting and ________ to changes in the surroundings.", "correct": "responding", "options": ["responding", "ignoring", "forgetting", "sleeping"]},
+            {"id": "bl_45", "template": "Living things must be able to ________ to be classified as living.", "correct": "carry out life processes", "options": ["carry out life processes", "stay still forever", "be made of plastic", "never grow"]},
+            {"id": "bl_55", "template": "Reptiles lay eggs ________ shells.", "correct": "with", "options": ["with", "without", "made of water", "made of air"]},
+            {"id": "bl_8", "template": "Reproduction is the process of producing ________.", "correct": "offspring", "options": ["offspring", "waste", "sunlight", "soil"]},
+            {"id": "bl_46", "template": "Bats are the only mammals that can ________.", "correct": "fly", "options": ["fly", "swim", "lay eggs only", "breathe with gills"]},
+            {"id": "bl_2", "template": "Animals must ________ other living things because they cannot make their own food.", "correct": "eat", "options": ["eat", "ignore", "paint", "hide"]},
+            {"id": "bl_19", "template": "A frog is an ________.", "correct": "amphibian", "options": ["amphibian", "reptile", "mammal", "bird"]},
+            {"id": "bl_17", "template": "A shark is a ________ because it has gills and is cold-blooded.", "correct": "fish", "options": ["fish", "mammal", "bird", "amphibian"]},
+            {"id": "bl_40", "template": "Classification helps us organise millions of ________ and see how they are related.", "correct": "species", "options": ["species", "rocks", "colours", "toys"]},
+            {"id": "bl_56", "template": "A life cycle can begin again when an adult ________.", "correct": "reproduces", "options": ["reproduces", "dies", "stops eating", "becomes a plant"]},
+            {"id": "bl_25", "template": "The young produced by an adult are called ________.", "correct": "offspring", "options": ["offspring", "eggs only", "adults", "producers"]},
+            {"id": "bl_6", "template": "Animals take in oxygen using lungs, gills, skin or ________.", "correct": "spiracles", "options": ["spiracles", "feathers only", "roots", "petals"]},
+            {"id": "bl_4", "template": "Moving is the process of changing ________.", "correct": "position", "options": ["position", "colour only", "name", "age only"]},
+            {"id": "bl_27", "template": "A major physical change from young to adult is called ________.", "correct": "metamorphosis", "options": ["metamorphosis", "simple growth", "excretion", "nutrition only"]},
+            {"id": "bl_30", "template": "All food chains start with a ________.", "correct": "producer", "options": ["producer", "consumer", "meat-eater", "lion"]},
+            {"id": "bl_42", "template": "The young of a butterfly is a ________.", "correct": "caterpillar", "options": ["caterpillar", "tadpole", "chick", "puppy"]},
+            {"id": "bl_7", "template": "Excretion is the process of removing ________ materials.", "correct": "waste", "options": ["waste", "useful", "food only", "water only"]},
+            {"id": "bl_52", "template": "All mammals produce ________ to feed their young.", "correct": "milk", "options": ["milk", "water", "eggs only", "pollen"]},
+            {"id": "bl_59", "template": "Living things ________ waste materials.", "correct": "excrete (remove)", "options": ["excrete (remove)", "keep all", "eat only", "ignore"]},
+            {"id": "bl_23", "template": "A life cycle shows the ________ a living thing goes through.", "correct": "stages", "options": ["stages", "colours", "names only", "sizes only"]},
+            {"id": "bl_31", "template": "Plants are ________ because they make their own food.", "correct": "producers", "options": ["producers", "consumers", "only animals", "non-living"]},
+            {"id": "bl_10", "template": "Mammals have ________ or hair on their bodies.", "correct": "fur", "options": ["fur", "scales", "feathers", "shells only"]},
+            {"id": "bl_41", "template": "The young of a chicken is called a ________ or hatchling.", "correct": "chick", "options": ["chick", "tadpole", "caterpillar", "calf only"]},
+            {"id": "bl_34", "template": "A habitat is the place where a living thing ________ lives.", "correct": "naturally", "options": ["naturally", "never", "only in a zoo", "only in water"]},
+            {"id": "bl_22", "template": "Birds, reptiles, amphibians and insects usually ________ eggs.", "correct": "lay", "options": ["lay", "eat", "drink", "hide"]},
+            {"id": "bl_15", "template": "Insects have ________ legs.", "correct": "six", "options": ["six", "two", "four", "eight"]},
+            {"id": "bl_26", "template": "An adult is fully grown and can ________.", "correct": "reproduce", "options": ["reproduce", "only sleep", "stop eating", "become a plant"]},
+            {"id": "bl_24", "template": "Growing older is called ________.", "correct": "ageing", "options": ["ageing", "shrinking", "flying", "swimming"]},
+            {"id": "bl_50", "template": "Plants can sense moisture and grow roots toward ________.", "correct": "water sources", "options": ["water sources", "light only", "animals", "rocks only"]},
+            {"id": "bl_48", "template": "Insects have a hard ________ covering.", "correct": "outer", "options": ["outer", "soft", "feather", "fur"]},
+            {"id": "bl_33", "template": "Energy moves from the sun to plants to plant-eaters to ________.", "correct": "meat-eaters", "options": ["meat-eaters", "soil only", "rocks", "water only"]},
+            {"id": "bl_28", "template": "A tadpole changing into a frog is an example of ________.", "correct": "metamorphosis", "options": ["metamorphosis", "no change", "only ageing", "classification"]},
+            {"id": "bl_18", "template": "An ostrich is a ________ because it has feathers and a beak.", "correct": "bird", "options": ["bird", "mammal", "fish", "insect"]},
+            {"id": "bl_36", "template": "Mammals are ________-blooded.", "correct": "warm", "options": ["warm", "cold", "no", "changing only"]},
+            {"id": "bl_16", "template": "A dolphin is a ________ even though it lives in water.", "correct": "mammal", "options": ["mammal", "fish", "reptile", "insect"]},
+            {"id": "bl_54", "template": "Frogs lay eggs ________ shells.", "correct": "without", "options": ["without", "with hard", "made of metal", "made of plastic"]},
+            {"id": "bl_35", "template": "In the chain grass → deer → lion, the grass is a ________.", "correct": "producer", "options": ["producer", "consumer", "meat-eater", "insect"]}
+        ];
+
+        /* ================= GAME STATE & QUESTION SELECTION ================= */
+        let totalStars = 0;
+        let activeGameMode = null; // 'mc', 'tf', 'sort', 'blank'
+
+        let currentActiveQuestions = []; // 10 questions for current round
+        let currentQuestionIdx = 0;
+        let currentRoundStars = 0;
+        let correctCount = 0;
+        let wrongList = []; // Tracks wrong answers for review screen
+
+        // Non-repeating tracker state
+        let usedQuestionsMap = {
+            mc: [],
+            tf: [],
+            blank: []
+        };
+
+        function getNonRepeatingBatch(bankKey, fullBank, size = 10) {
+            let usedIds = usedQuestionsMap[bankKey] || [];
+
+            let unused = fullBank.filter(q => !usedIds.includes(q.id));
+
+            if (unused.length < size) {
+                usedQuestionsMap[bankKey] = [];
+                unused = [...fullBank];
+            }
+
+            const shuffled = [...unused].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, size);
+
+            selected.forEach(q => usedQuestionsMap[bankKey].push(q.id));
+
+            return selected;
+        }
+
+        function showHub() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-hub').classList.remove('hidden');
+            activeGameMode = null;
+        }
+
+        function updateStarDisplay() {
+            document.getElementById('star-count').innerText = totalStars;
+        }
+
+        function updateProgressBar(current, total) {
+            const pct = Math.round((current / total) * 100);
+            document.getElementById('game-progress-bar').style.width = `${pct}%`;
+            document.getElementById('question-tracker').innerText = `${current} / ${total}`;
+        }
+
+        /* ================= GAME 1: MULTIPLE CHOICE ================= */
+        let mcHadWrongAttempt = false;
+
+        function startQuizGame() {
+            activeGameMode = 'mc';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('mc', mcBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "Quiz Mode";
+            document.getElementById('game-title-badge').className = "bg-amber-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-mc-view').classList.remove('hidden');
+
+            loadMCQuestion();
+        }
+
+        function loadMCQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('mc-question-text').innerText = `${currentQuestionIdx + 1}. ${q.q}`;
+            document.getElementById('mc-feedback-area').classList.add('hidden');
+
+            const grid = document.getElementById('mc-options-grid');
+            grid.innerHTML = '';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+            mcHadWrongAttempt = false;
+
+            q.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = `bg-white/90 hover:bg-white border-2 border-slate-300 hover:border-amber-400 text-slate-800 font-bold text-base md:text-lg p-4 rounded-2xl shadow-sm hover:shadow-md active:scale-98 transition flex items-center space-x-3 w-full text-left`;
+                btn.onclick = () => checkMCAnswer(i, btn);
+                btn.innerHTML = `
+                    <span class="bg-amber-100 text-amber-900 border border-amber-300 font-game px-3 py-1 rounded-xl text-sm">${prefixes[i]}</span>
+                    <span class="text-slate-800 font-semibold">${optText}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkMCAnswer(selectedIdx, btnElement) {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            const feedbackArea = document.getElementById('mc-feedback-area');
+            const nextBtn = document.getElementById('btn-mc-next');
+
+            if (selectedIdx === q.ans) {
+                playChime();
+                btnElement.className = "bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-bold text-base md:text-lg p-4 rounded-2xl shadow-md flex items-center space-x-3 w-full text-left ring-2 ring-emerald-400 animate-pop";
+                
+                disableContainerButtons('mc-options-grid');
+
+                if (!mcHadWrongAttempt) {
+                    totalStars++;
+                    currentRoundStars++;
+                    correctCount++;
+                    updateStarDisplay();
+                }
+
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.classList.add('flex');
+
+                if (currentQuestionIdx === 9) {
+                    nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            } else {
+                playOops();
+                btnElement.disabled = true;
+                btnElement.className = "bg-rose-50 border-2 border-rose-300 opacity-40 text-rose-800 font-bold text-base md:text-lg p-4 rounded-2xl flex items-center space-x-3 w-full text-left cursor-not-allowed transition duration-300 animate-wiggle";
+
+                if (!mcHadWrongAttempt) {
+                    mcHadWrongAttempt = true;
+                    wrongList.push({
+                        prompt: q.q,
+                        userChoice: q.options[selectedIdx],
+                        correctChoice: q.options[q.ans]
+                    });
+                }
+            }
+        }
+
+        function nextMCQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadMCQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= GAME 2: TRUE / FALSE ================= */
+
+        function startTFGame() {
+            activeGameMode = 'tf';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('tf', tfBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "True / False";
+            document.getElementById('game-title-badge').className = "bg-emerald-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-tf-view').classList.remove('hidden');
+
+            loadTFQuestion();
+        }
+
+        function loadTFQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('tf-question-text').innerText = `"${q.q}"`;
+            document.getElementById('tf-feedback-area').classList.add('hidden');
+
+            const btnTrue = document.getElementById('btn-tf-true');
+            const btnFalse = document.getElementById('btn-tf-false');
+            const badgeTrue = document.getElementById('badge-tf-true');
+            const badgeFalse = document.getElementById('badge-tf-false');
+
+            btnTrue.disabled = false;
+            btnFalse.disabled = false;
+
+            badgeTrue.classList.add('hidden');
+            badgeFalse.classList.add('hidden');
+
+            btnTrue.className = "bg-emerald-500 hover:bg-emerald-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-emerald-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden opacity-100";
+            btnFalse.className = "bg-rose-500 hover:bg-rose-600 text-white font-game text-2xl md:text-3xl py-8 rounded-3xl shadow-lg border-b-8 border-rose-700 active:scale-95 transition flex flex-col items-center justify-center space-y-2 relative overflow-hidden opacity-100";
+        }
+
+        function checkTFAnswer(userAns) {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            const feedbackArea = document.getElementById('tf-feedback-area');
+            const nextBtn = document.getElementById('btn-tf-next');
+
+            const btnTrue = document.getElementById('btn-tf-true');
+            const btnFalse = document.getElementById('btn-tf-false');
+            const badgeTrue = document.getElementById('badge-tf-true');
+            const badgeFalse = document.getElementById('badge-tf-false');
+
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+
+            const isCorrect = (userAns === q.ans);
+
+            if (userAns === true) {
+                if (isCorrect) {
+                    badgeTrue.innerText = "✓";
+                    badgeTrue.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeTrue.classList.remove('hidden');
+                    btnFalse.classList.add('opacity-20');
+                } else {
+                    badgeTrue.innerText = "✗";
+                    badgeTrue.className = "text-xl font-bold bg-white text-rose-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeTrue.classList.remove('hidden');
+
+                    badgeFalse.innerText = "✓";
+                    badgeFalse.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow";
+                    badgeFalse.classList.remove('hidden');
+
+                    btnTrue.classList.add('opacity-30');
+                }
+            } else {
+                if (isCorrect) {
+                    badgeFalse.innerText = "✓";
+                    badgeFalse.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeFalse.classList.remove('hidden');
+                    btnTrue.classList.add('opacity-20');
+                } else {
+                    badgeFalse.innerText = "✗";
+                    badgeFalse.className = "text-xl font-bold bg-white text-rose-600 px-3 py-0.5 rounded-full shadow animate-pop";
+                    badgeFalse.classList.remove('hidden');
+
+                    badgeTrue.innerText = "✓";
+                    badgeTrue.className = "text-xl font-bold bg-white text-emerald-600 px-3 py-0.5 rounded-full shadow";
+                    badgeTrue.classList.remove('hidden');
+
+                    btnFalse.classList.add('opacity-30');
+                }
+            }
+
+            if (isCorrect) {
+                playChime();
+                totalStars++;
+                currentRoundStars++;
+                correctCount++;
+                updateStarDisplay();
+            } else {
+                playOops();
+                wrongList.push({
+                    prompt: q.q,
+                    userChoice: userAns ? "TRUE" : "FALSE",
+                    correctChoice: q.ans ? "TRUE" : "FALSE"
+                });
+            }
+
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.classList.add('flex');
+
+            if (currentQuestionIdx === 9) {
+                nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+            }
+        }
+
+        function nextTFQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadTFQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= GAME 3: SORT INTO BOXES ================= */
+        let sortItemsState = [];
+        let selectedSortCard = null;
+
+        function startSortGame() {
+            activeGameMode = 'sort';
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+            selectedSortCard = null;
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "Sort into Boxes";
+            document.getElementById('game-title-badge').className = "bg-sky-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-sort-view').classList.remove('hidden');
+
+            const shuffledLiving = [...sortBankLiving].sort(() => Math.random() - 0.5).slice(0, 5);
+            const shuffledNonLiving = [...sortBankNonLiving].sort(() => Math.random() - 0.5).slice(0, 5);
+
+            sortItemsState = [
+                ...shuffledLiving.map((item, idx) => ({ id: `l_${idx}`, name: item, type: 'living', placedZone: null })),
+                ...shuffledNonLiving.map((item, idx) => ({ id: `nl_${idx}`, name: item, type: 'nonliving', placedZone: null }))
+            ].sort(() => Math.random() - 0.5);
+
+            updateSortUI();
+        }
+
+        function updateSortUI() {
+            const pool = document.getElementById('sort-card-pool');
+            pool.innerHTML = '';
+
+            const unplaced = sortItemsState.filter(i => i.placedZone === null);
+
+            unplaced.forEach(item => {
+                const card = document.createElement('div');
+                card.id = `card_${item.id}`;
+                card.draggable = true;
+                card.ondragstart = (e) => handleSortDragStart(e, item.id);
+                card.onclick = () => selectSortCard(item.id);
+
+                const isSelected = selectedSortCard === item.id;
+                card.className = `cursor-pointer bg-white border-2 ${isSelected ? 'border-sky-500 ring-4 ring-sky-300 scale-105' : 'border-slate-300 hover:border-sky-400'} rounded-2xl px-4 py-2 font-game text-sm md:text-base text-slate-800 shadow-md transition active:scale-95 flex items-center space-x-2`;
+
+                card.innerHTML = `<span>${item.name}</span>`;
+                pool.appendChild(card);
+            });
+
+            renderSortZones();
+
+            const sortedCount = sortItemsState.filter(i => i.placedZone !== null).length;
+            document.getElementById('sort-progress-text').innerText = `${sortedCount} / 10`;
+            updateProgressBar(sortedCount, 10);
+
+            const checkBtn = document.getElementById('btn-sort-check');
+            const nextBtn = document.getElementById('btn-sort-next');
+
+            if (sortedCount === 10) {
+                checkBtn.classList.remove('hidden');
+            } else {
+                checkBtn.classList.add('hidden');
+            }
+            nextBtn.classList.add('hidden');
+        }
+
+        function selectSortCard(id) {
+            selectedSortCard = (selectedSortCard === id) ? null : id;
+            updateSortUI();
+        }
+
+        function handleZoneTap(zone) {
+            if (selectedSortCard) {
+                const item = sortItemsState.find(i => i.id === selectedSortCard);
+                if (item) {
+                    item.placedZone = zone;
+                    selectedSortCard = null;
+                    playChime();
+                    updateSortUI();
+                }
+            }
+        }
+
+        function handleSortDragStart(e, id) {
+            e.dataTransfer.setData('text/plain', id);
+        }
+
+        function allowSortDrop(e) {
+            e.preventDefault();
+        }
+
+        function handleSortDrop(e, zone) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text/plain');
+            const item = sortItemsState.find(i => i.id === id);
+            if (item) {
+                item.placedZone = zone;
+                playChime();
+                updateSortUI();
+            }
+        }
+
+        function removeSortItem(id, event) {
+            event.stopPropagation();
+            const item = sortItemsState.find(i => i.id === id);
+            if (item) {
+                item.placedZone = null;
+                updateSortUI();
+            }
+        }
+
+        function renderSortZones(checkChecked = false) {
+            ['living', 'nonliving'].forEach(zone => {
+                const list = document.getElementById(`${zone}-box-list`);
+                list.innerHTML = '';
+                sortItemsState.filter(i => i.placedZone === zone).forEach(item => {
+                    const tag = document.createElement('div');
+                    const isWrong = checkChecked && (item.placedZone !== item.type);
+                    const isCorrect = checkChecked && (item.placedZone === item.type);
+
+                    if (isWrong) {
+                        tag.className = 'bg-rose-100 border-2 border-rose-500 text-rose-900 font-bold rounded-xl px-3 py-1 font-game text-xs md:text-sm flex items-center space-x-2 shadow-sm animate-wiggle';
+                    } else if (isCorrect) {
+                        tag.className = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold rounded-xl px-3 py-1 font-game text-xs md:text-sm flex items-center space-x-2 shadow-sm animate-pop';
+                    } else {
+                        tag.className = 'bg-white border border-slate-300 rounded-xl px-3 py-1 font-game text-xs md:text-sm flex items-center space-x-2 shadow-sm animate-pop';
+                    }
+
+                    tag.innerHTML = `
+                        <span>${item.name}</span>
+                        ${!checkChecked ? `
+                        <button onclick="removeSortItem('${item.id}', event)" class="text-rose-500 hover:text-rose-700 ml-1">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>` : ''}
+                    `;
+                    list.appendChild(tag);
+                });
+            });
+        }
+
+        function checkSortRound() {
+            let correct = 0;
+            wrongList = [];
+
+            sortItemsState.forEach(item => {
+                if (item.placedZone === item.type) {
+                    correct++;
+                } else {
+                    wrongList.push({
+                        prompt: `Sorting: "${item.name}"`,
+                        userChoice: item.placedZone === 'living' ? 'Living Box' : 'Non-Living Box',
+                        correctChoice: item.type === 'living' ? 'Living Box' : 'Non-Living Box'
+                    });
+                }
+            });
+
+            correctCount = correct;
+            document.getElementById('btn-sort-check').classList.add('hidden');
+
+            if (correct === 10) {
+                playFanfare();
+                totalStars += 3;
+                currentRoundStars += 3;
+                updateStarDisplay();
+            } else {
+                playOops();
+                totalStars += 1;
+                currentRoundStars += 1;
+                updateStarDisplay();
+            }
+
+            renderSortZones(true);
+            document.getElementById('btn-sort-next').classList.remove('hidden');
+        }
+
+        /* ================= GAME 4: FILL IN THE BLANK ================= */
+        let blankHadWrongAttempt = false;
+
+        function startBlankGame() {
+            activeGameMode = 'blank';
+            currentQuestionIdx = 0;
+            currentRoundStars = 0;
+            correctCount = 0;
+            wrongList = [];
+
+            currentActiveQuestions = getNonRepeatingBatch('blank', blankBank, 10);
+
+            document.getElementById('screen-hub').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-title-badge').innerText = "Fill-in-the-Blank";
+            document.getElementById('game-title-badge').className = "bg-purple-500 text-white font-game text-xs md:text-sm px-3 py-1 rounded-full shadow";
+
+            hideAllGameViews();
+            document.getElementById('game-blank-view').classList.remove('hidden');
+
+            loadBlankQuestion();
+        }
+
+        function loadBlankQuestion() {
+            const q = currentActiveQuestions[currentQuestionIdx];
+            updateProgressBar(currentQuestionIdx + 1, 10);
+
+            document.getElementById('blank-feedback-area').classList.add('hidden');
+
+            const sentenceBox = document.getElementById('blank-sentence-box');
+            sentenceBox.innerHTML = q.template.replace('________', `<span id="blank-target-slot" class="inline-block px-4 py-1 bg-amber-200 border-b-4 border-amber-500 rounded-xl text-amber-900 underline min-w-[120px]">???</span>`);
+
+            const bank = document.getElementById('blank-word-bank');
+            bank.innerHTML = '';
+
+            const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+            blankHadWrongAttempt = false;
+
+            shuffled.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white/90 hover:bg-white border-2 border-purple-300 hover:border-purple-500 text-purple-900 font-game text-lg md:text-xl px-6 py-3 rounded-2xl shadow-sm hover:shadow-md active:scale-95 transition";
+                btn.innerText = word;
+                btn.onclick = () => checkBlankAnswer(word, q, btn);
+                bank.appendChild(btn);
+            });
+        }
+
+        function checkBlankAnswer(selectedWord, qObj, btnElement) {
+            const slot = document.getElementById('blank-target-slot');
+            const feedbackArea = document.getElementById('blank-feedback-area');
+            const nextBtn = document.getElementById('btn-blank-next');
+
+            slot.innerText = selectedWord;
+
+            if (selectedWord === qObj.correct) {
+                playChime();
+                slot.className = "inline-block px-4 py-1 bg-emerald-200 border-b-4 border-emerald-500 rounded-xl text-emerald-900 min-w-[120px] animate-pop";
+                
+                disableContainerButtons('blank-word-bank');
+
+                if (!blankHadWrongAttempt) {
+                    totalStars++;
+                    currentRoundStars++;
+                    correctCount++;
+                    updateStarDisplay();
+                }
+
+                feedbackArea.classList.remove('hidden');
+                feedbackArea.classList.add('flex');
+
+                if (currentQuestionIdx === 9) {
+                    nextBtn.innerHTML = `<span>Finish Stage</span> <i class="fa-solid fa-trophy"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            } else {
+                playOops();
+                slot.className = "inline-block px-4 py-1 bg-rose-200 border-b-4 border-rose-500 rounded-xl text-rose-900 min-w-[120px] animate-wiggle";
+
+                btnElement.disabled = true;
+                btnElement.className = "bg-rose-50 border-2 border-rose-300 opacity-40 text-rose-800 font-game text-lg md:text-xl px-6 py-3 rounded-2xl cursor-not-allowed transition duration-300 animate-wiggle";
+
+                if (!blankHadWrongAttempt) {
+                    blankHadWrongAttempt = true;
+                    wrongList.push({
+                        prompt: qObj.template,
+                        userChoice: selectedWord,
+                        correctChoice: qObj.correct
+                    });
+                }
+            }
+        }
+
+        function nextBlankQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 10) {
+                loadBlankQuestion();
+            } else {
+                triggerCelebration();
+            }
+        }
+
+        /* ================= UTILITY & CELEBRATION / SUMMARY ================= */
+
+        function hideAllGameViews() {
+            document.getElementById('game-mc-view').classList.add('hidden');
+            document.getElementById('game-tf-view').classList.add('hidden');
+            document.getElementById('game-sort-view').classList.add('hidden');
+            document.getElementById('game-blank-view').classList.add('hidden');
+        }
+
+        function disableContainerButtons(containerId) {
+            const btns = document.getElementById(containerId).getElementsByTagName('button');
+            for (let btn of btns) {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function triggerCelebration() {
+            playFanfare();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-celebrate').classList.remove('hidden');
+
+            document.getElementById('round-stars-display').innerText = `+${currentRoundStars} Stars`;
+            document.getElementById('round-score-display').innerText = `${correctCount} / 10`;
+
+            const wrongContainer = document.getElementById('wrong-questions-container');
+            wrongContainer.innerHTML = '';
+
+            if (wrongList.length === 0) {
+                wrongContainer.innerHTML = `
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 text-center text-emerald-900 font-bold">
+                        🌟 Perfect Score! You got 100% correct without any mistakes! Super Science Master! 🎉
+                    </div>
+                `;
+            } else {
+                wrongList.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs md:text-sm space-y-1';
+                    row.innerHTML = `
+                        <div class="font-bold text-slate-800">${idx + 1}. ${item.prompt}</div>
+                        <div class="flex flex-wrap gap-x-4 text-slate-600">
+                            <span class="text-rose-700">❌ Your Choice: <strong>${item.userChoice}</strong></span>
+                            <span class="text-emerald-700">✅ Correct Answer: <strong>${item.correctChoice}</strong></span>
+                        </div>
+                    `;
+                    wrongContainer.appendChild(row);
+                });
+            }
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function playNextRoundOrRestart() {
+            if (activeGameMode === 'mc') startQuizGame();
+            else if (activeGameMode === 'tf') startTFGame();
+            else if (activeGameMode === 'sort') startSortGame();
+            else if (activeGameMode === 'blank') startBlankGame();
+            else showHub();
+        }
+    </script>
+</body>
+</html>
